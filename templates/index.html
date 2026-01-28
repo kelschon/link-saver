@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="add-link">
+    <h2>Save a Link</h2>
+    <form action="{{ url_for('add_link') }}" method="post" class="add-form">
+        <input type="url" name="url" placeholder="Paste a URL..." required>
+        <button type="submit">Save Link</button>
+    </form>
+</section>
+
+<section class="filters">
+    <div class="category-filters">
+        <a href="{{ url_for('index') }}" class="chip {% if not current_category %}active{% endif %}">All</a>
+        {% for cat in categories %}
+            <a href="{{ url_for('index', category=cat) }}"
+               class="chip {% if current_category == cat %}active{% endif %}">
+                {{ cat }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <form action="{{ url_for('index') }}" method="get" class="search-form">
+        {% if current_category %}
+            <input type="hidden" name="category" value="{{ current_category }}">
+        {% endif %}
+        <input type="search" name="search" placeholder="Search links..." value="{{ search }}">
+        <button type="submit">Search</button>
+        {% if search %}
+            <a href="{{ url_for('index', category=current_category) }}" class="clear-search">Clear</a>
+        {% endif %}
+    </form>
+</section>
+
+<section class="links-list">
+    {% if links %}
+        <div class="links-grid">
+            {% for link in links %}
+                <article class="link-card">
+                    {% if link.image_url %}
+                        <div class="link-image">
+                            <img src="{{ link.image_url }}" alt="{{ link.title }}" loading="lazy">
+                        </div>
+                    {% endif %}
+                    <div class="link-content">
+                        <span class="category-badge category-{{ link.category|lower|replace(' ', '-') }}">
+                            {{ link.category }}
+                        </span>
+                        <h3>
+                            <a href="{{ url_for('view_link', link_id=link.id) }}">
+                                {{ link.title or 'Untitled' }}
+                            </a>
+                        </h3>
+                        {% if link.description %}
+                            <p class="description">{{ link.description[:150] }}{% if link.description|length > 150 %}...{% endif %}</p>
+                        {% endif %}
+                        <div class="link-meta">
+                            <a href="{{ link.url }}" target="_blank" rel="noopener" class="external-link">
+                                Visit Site
+                            </a>
+                            <span class="source-type">{{ link.source_type }}</span>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No links saved yet. Paste a URL above to get started!</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
